@@ -1,0 +1,43 @@
+== Simple DSE simulation
+
+To get started with the plugin, your simulation will need to contain three different sections:
+* first, you will need to open a connection to your DSE cluster
+* then, you define your simulation like you would in any other Gatling file
+* finally, you instruct Gatling to close the connection once the scenario is done
+
+=== Simulation code
+
+The following code is a complete Gatling simulation that runs CQL queries during 10 seconds.
+
+[source,scala]
+----
+import com.datastax.driver.core.PreparedStatement
+import com.datastax.driver.dse.{DseCluster, DseSession}
+import com.datastax.gatling.plugin.CqlPredef._ //(1)
+import io.gatling.core.Predef._
+import io.gatling.core.scenario.Simulation
+
+import scala.concurrent.duration._
+
+class SimpleDseSimulation extends Simulation {
+  private val cluster: DseCluster = DseCluster.builder().addContactPoint("127.0.0.1").build() //(2)
+  private val session: DseSession = cluster.connect()
+  private val statement: PreparedStatement = session.prepare("SELECT now() from system.local") //(3)
+
+  val scn = scenario("CQL")
+    .exec(cql("Select date").executeNamed(statement)) //(4)
+
+  setUp(scn.inject(constantUsersPerSec(1).during(10 seconds)) //(5)
+    .protocols(dseProtocolBuilder.session(session)))
+
+  after(cluster.close()) //(6)
+}
+----
+
+1. Import predefined functions that extend Gatling DSL for CQL queries
+2. Connect to the DSE cluster like in any application
+3. Prepare a CQL statement
+4. Define the user workload as a single execution of the prepared statement
+5. Configure throughput like in any other Gatling test
+6. Instruct Gatling to close the connection when it completes
+
