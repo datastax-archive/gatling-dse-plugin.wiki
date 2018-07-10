@@ -1,0 +1,14 @@
+Gatling is a very powerful load testing tool.
+It is entirely written in an asynchronous fashion, based on Scala and Akka foundations.
+Even though it is mostly used to benchmark HTTP servers, nothing prevents it from being used for other protocols.
+The only condition is that these protocols support asynchronous architecture.
+
+Out of the box, Gatling does not support the Cassandra Query Language.
+This plugin was developed in order to use Gatling against Datastax products.
+This was made possible thanks to the CQL protocol asynchronous nathure.
+Many people https://github.com/datastax/gatling-dse-plugin#contributions[contributed] to create this plugin.
+
+Gatling-dse-plugin may be used as-is with a Gatling bundle.
+If you start a brand new project, it may be the right tool for the job.
+However, for bigger projects where you want to share components, a more elaborate tool might be needed.
+For such cases, Datastax team has created a separate tool: https://github.com/riptano/gatling-dse-stress/wiki[gatling-dse-stress].

@@ -1,0 +1,46 @@
+== "Cyclic reference involving class `Cluster`" compilation error
+
+Whenever you use the Gatling DSE plugin, make sure to pass the following arguments to the Scala compiler: `-unchecked -feature -Ybreak-cycles`.
+
+If you see this error in your console output, it is because you did not use these compiler flags.
+
+[source]
+----
+Error:(22, 33) illegal cyclic reference involving class Cluster
+  val cbuilder = new DseCluster.Builder()
+----
+
+The cause of this error is not clearly identified at this time.
+It seems that the Scala compiler cannot handle a certain class hierarchy.
+Even if that hierarchy is written in Java and already compiled to bytecode.
+This certain class hierarchy happens to exist in the DSE java-driver codebase.
+Therefore, connecting to a DSE cluster triggers this `scalac` issue.
+
+A JIRA ticket has been opened https://issues.scala-lang.org/browse/SI-3809[for the Scala compiler].
+But it is still unresolved, as of 2018-07-01.
+A JIRA ticket has also been opened https://datastax-oss.atlassian.net/browse/JAVA-1252[for the DSE java-driver].
+But it would require a major refactoring on the public API, as it impacts the public class hierarchy.
+So it will not be fixed before the future major version of the driver (currently not scheduled).
+
+There is a workaround, though: use the compiler flags `-unchecked -feature -Ybreak-cycles`.
+This changes the class hierarchy resolution mechanism in the Scala compiler and solves the compilation error.
+
+Here is how to enable these flags in a Maven-based Gatling project:
+
+[source, xml]
+----
+<plugin>
+    <groupId>net.alchim31.maven</groupId>
+    <artifactId>scala-maven-plugin</artifactId>
+    <version>${scala-maven-plugin.version}</version>
+    <configuration>
+        <args>
+            <arg>-unchecked</arg>
+            <arg>-feature</arg>
+            <arg>-Ybreak-cycles</arg>
+        </args>
+        <scalaVersion>${scala.version}</scalaVersion>
+    </configuration>
+</plugin>
+----
+
