@@ -18,7 +18,8 @@ This plugin was developed in order to use Gatling against Datastax products.
 This was made possible thanks to the CQL protocol asynchronous nathure.
 Many people https://github.com/datastax/gatling-dse-plugin#contributions[contributed] to create this plugin.
 
-See the https://github.com/datastax/gatling-dse-plugin/wiki/Getting-started[getting started] guide to learn how to use the plugin.
+See the https://github.com/datastax/gatling-dse-plugin/wiki/Getting-started-with-CQL[getting started with CQL] guide to learn how to use the plugin with CQL workloads.
+See the https://github.com/datastax/gatling-dse-plugin/wiki/Getting-started-with-Graph[getting started with Graph] guide for DSE Graph (Gremlin) workloads.
 
 == Gatling DSE stress
 

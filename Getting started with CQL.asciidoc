@@ -113,4 +113,49 @@ class SimpleDseSimulation extends Simulation {
 }
 ----
 
+== CQL simulations with batch statements
+
+In some cases, you may want to benchmark DSE with batch statements.
+In the DSE plugin, a batch statement is simply a list of prepared statements.
+Just like regular prepared statements, you may use named parameters.
+
+Keep in mind that values from feeders will be pulled only *once* per batch.
+It is useful if a parameter like `customerId` is used in several queries.
+
+NOTE: Misused batch statements are one of the most common C* anti-patterns.
+You may want to verify that your use https://docs.datastax.com/en/dse/5.1/cql/cql/cql_using/useBatchBadExample.html[is valid].
+
+[source,scala]
+----
+import com.datastax.driver.core.PreparedStatement
+import com.datastax.driver.dse.{DseCluster, DseSession}
+import com.datastax.gatling.plugin.CqlPredef._
+import io.gatling.core.Predef._
+import io.gatling.core.scenario.Simulation
+
+import scala.concurrent.duration._
+
+class SimpleDseSimulation extends Simulation {
+  private val cluster: DseCluster = DseCluster
+    .builder()
+    .addContactPoint("127.0.0.1")
+    .build()
+  private val session: DseSession = cluster.connect()
+  private val statement1: PreparedStatement = ???
+  private val statement2: PreparedStatement = ???
+  private val statement3: PreparedStatement = ???
+
+  val feeder = ???
+
+  val scn = scenario("CQL")
+    .feed(feeder)
+    .exec(cql("Run batch statement")
+      .executePreparedBatch(Array(statement1, statement2, statement3)))
+
+  setUp(scn.inject(constantUsersPerSec(1).during(10 seconds))
+    .protocols(dseProtocolBuilder.session(session)))
+
+  after(cluster.close())
+}
+----
 
