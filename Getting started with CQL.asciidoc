@@ -11,7 +11,7 @@ Here is a complete Gatling simulation that sends CQL queries during 10 seconds.
 ----
 import com.datastax.driver.core.PreparedStatement
 import com.datastax.driver.dse.{DseCluster, DseSession}
-import com.datastax.gatling.plugin.CqlPredef._ //(1)
+import com.datastax.gatling.plugin.DsePredef._ //(1)
 import io.gatling.core.Predef._
 import io.gatling.core.scenario.Simulation
 
@@ -85,7 +85,7 @@ When this is the case, using `executeNamed()` as before is the way to go.
 ----
 import com.datastax.driver.core.PreparedStatement
 import com.datastax.driver.dse.{DseCluster, DseSession}
-import com.datastax.gatling.plugin.CqlPredef._
+import com.datastax.gatling.plugin.DsePredef._
 import io.gatling.core.Predef._
 import io.gatling.core.scenario.Simulation
 
@@ -129,7 +129,7 @@ You may want to verify that your use https://docs.datastax.com/en/dse/5.1/cql/cq
 ----
 import com.datastax.driver.core.PreparedStatement
 import com.datastax.driver.dse.{DseCluster, DseSession}
-import com.datastax.gatling.plugin.CqlPredef._
+import com.datastax.gatling.plugin.DsePredef._
 import io.gatling.core.Predef._
 import io.gatling.core.scenario.Simulation
 
