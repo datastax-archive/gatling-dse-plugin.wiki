@@ -22,7 +22,35 @@ It can only record latencies in files, or percentiles in a Graphite server.
 
 To compensate this, the Gatling DSE plugins comes with its own reporting.
 It is able to write HDR histograms per query, per group and globally.
-It can be configured in a `dse-plugin.conf` file at the root of the classpath.
+For instance, let's consider a benchmark that has the following queries:
+
+* Group `Admin`, query `Publish blog post`
+* Group `User`, query `Read blog post`
+* Group `User`, query `Comment blog post`
+
+With the "per query" reporting, three HDR histograms will be created.
+One for `Publish blog post`, one for `Read post` and one for `Comment`.
+With the "per group" reporting, two more HDR histograms will be created.
+One for the `Admin` group and one for the `User` group.
+Finally, with the "global" reporting, one last HDR histogram will be created.
+It will store all the latencies, regardless of the group/query.
+
+Note that failures (KO) are reported in separate HDR histograms.
+
+== Per-second latency
+
+Latencies are reported with one HDR histogram per second.
+They are indexed by request send time.
+This is important to keep in mind when correlating latencies with events.
+
+For example, let's consider a request `r` that was sent at `t=60s`.
+The response was received 3 seconds after `r` was sent.
+As a result, the histogram for `t=60s` will contain one latency equal to `3s`.
+
+== Configuration
+
+The reporting component can be configured in a `dse-plugin.conf` file.
+This file must reside at the root of the classpath.
 
 [source]
 ----
@@ -61,18 +89,13 @@ metrics {
 }
 ----
 
-For instance, let's consider a benchmark that has the following queries:
 
-* Group `Admin`, query `Publish blog post`
-* Group `User`, query `Read blog post`
-* Group `User`, query `Comment blog post`
+The most important parameters are:
 
-With the "per query" reporting, three HDR histograms will be created.
-One for `Publish blog post`, one for `Read post` and one for `Comment`.
-With the "per group" reporting, two more HDR histograms will be created.
-One for the `Admin` group and one for the `User` group.
-Finally, with the "global" reporting, one last HDR histogram will be created.
-It will store all the latencies, regardless of the group/query.
-
-Note that failures (KO) are reported in separate HDR histograms.
+* `metrics.hgrm.logWriter.warmUp` defines how many seconds at the start of the benchmark to ignore.
+  This may corresponds to the duration of a warm-up group in your simulation.
+* `metrics.hgrm.logWriter.delay` defines the time to wait before considering a histogram complete.
+* `metrics.hgrm.*.highestTrackableValue` defines the biggest latency that can be measured.
+  Latencies higher than that value will be truncated.
+  This is in order to not crash Gatling during a potentially long benchmark.
 
