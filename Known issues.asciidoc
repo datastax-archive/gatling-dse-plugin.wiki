@@ -1,8 +1,9 @@
 == "Cyclic reference involving class `Cluster`" compilation error
 
-Whenever you use the Gatling DSE plugin, make sure to pass the following arguments to the Scala compiler: `-unchecked -feature -Ybreak-cycles`.
+*It is currently impossible to compile your DSE simulations with the Gatling Zinc compiler.*
+You need to use the official Scala compiler to solve this problem.
 
-If you see this error in your console output, it is because you did not use these compiler flags.
+If you see this error in your console output, it is because you are using the Zinc compiler.
 
 [source]
 ----
@@ -22,25 +23,115 @@ A JIRA ticket has also been opened https://datastax-oss.atlassian.net/browse/JAV
 But it would require a major refactoring on the public API, as it impacts the public class hierarchy.
 So it will not be fixed before the future major version of the driver (currently not scheduled).
 
-There is a workaround, though: use the compiler flags `-unchecked -feature -Ybreak-cycles`.
+Whenever you use the Gatling DSE plugin, make sure to use the official Scala compiler.
+Pass it the following arguments to solve the issue: `-unchecked -feature -Ybreak-cycles`.
 This changes the class hierarchy resolution mechanism in the Scala compiler and solves the compilation error.
+The following sections describe two ways of achieving this.
 
-Here is how to enable these flags in a Maven-based Gatling project:
+=== Workaround 1: Maven
+
+The easiest work-around consists in using the official https://gatling.io/docs/current/extensions/maven_plugin/[Gatling Maven plugin].
+Once your simulations are in a Maven project, include the scala compiler plugin in your `build` section.
 
 [source, xml]
 ----
-<plugin>
-    <groupId>net.alchim31.maven</groupId>
-    <artifactId>scala-maven-plugin</artifactId>
-    <version>${scala-maven-plugin.version}</version>
-    <configuration>
-        <args>
-            <arg>-unchecked</arg>
-            <arg>-feature</arg>
-            <arg>-Ybreak-cycles</arg>
-        </args>
-        <scalaVersion>${scala.version}</scalaVersion>
-    </configuration>
-</plugin>
+<project>
+    ...
+    <build>
+        ...
+        <plugins>
+            <plugin>
+                <groupId>net.alchim31.maven</groupId>
+                <artifactId>scala-maven-plugin</artifactId>
+                <version>${scala-maven-plugin.version}</version>
+                <configuration>
+                    <args>
+                        <arg>-unchecked</arg>
+                        <arg>-feature</arg>
+                        <arg>-Ybreak-cycles</arg>
+                    </args>
+                    <scalaVersion>${scala.version}</scalaVersion>
+                </configuration>
+            </plugin>
+            ....
+        </plugins>
+    </build>
+    ....
+</project>
 ----
 
+As stated in https://gatling.io/docs/current/extensions/maven_plugin/#coexisting-with-scala-maven-plugin[the official documentation], you are now compiling your classes separately from Gatling.
+You can now disable the Gatling compiler to avoid building the simulations twice.
+
+[source, xml]
+----
+<project>
+    ...
+    <build>
+        ...
+        <plugins>
+            ...
+            <plugin>
+                <groupId>io.gatling</groupId>
+                <artifactId>gatling-maven-plugin</artifactId>
+                <version>${gatling-maven-plugin.version}</version>
+                ...
+                <configuration>
+                    <disableCompiler>true</disableCompiler>
+                </configuration>
+            </plugin>
+            ...
+        </plugins>
+        ....
+    </build>
+    ....
+</project>
+----
+
+Then, whenever you start Gatling, use the following command:
+[source,bash]
+----
+mvn scala:testCompile gatling:execute ...
+----
+
+=== Workaround 2: Gatling bundle
+
+Another solution requires to manually compile your simulations.
+The advantage here is that you do not need Maven.
+You directly use the tools available in the Gatling bundle.
+
+First, download and extract a gatling bundle, `cd` in that directory.
+Add the Gatling DSE plugin in the `lib/` folder.
+Add your simulation in the `user-files/simulations/` directory.
+
+Now, prevent Gatling from trying to compile simulations.
+To do so, edit `gatling.sh` and remove this line (should be L51).
+
+[source]
+----
+"$JAVA" $COMPILER_OPTS -cp "$COMPILER_CLASSPATH" io.gatling.compiler.ZincCompiler -ccp "$COMPILATION_CLASSPATH" "$@"  2> /dev/null
+----
+
+Then, manually compile your simulation with this command.
+
+[source, bash]
+----
+scalac \
+  -classpath `find ./lib -maxdepth 1 -name "*.jar" -type f -exec printf :{} ';'` \
+  -d target/test-classes/ \
+  -unchecked -feature -Ybreak-cycles \
+  user-files/simulations/MyDseSimulation.scala
+----
+
+Now you can run `bin/gatling.sh` as usual, it should look like this:
+
+[source, bash]
+----
+$ bin/gatling.sh
+GATLING_HOME is set to /tmp/gatling-charts-highcharts-bundle-2.3.1
+MyDseSimulation is the only simulation, executing it.
+Select simulation id (default is 'basicsimulation'). Accepted characters are a-z, A-Z, 0-9, - and _
+
+Select run description (optional)
+...
+----
