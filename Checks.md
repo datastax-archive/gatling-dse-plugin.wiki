@@ -6,7 +6,7 @@ gatling-dse-plugin implements a number of additional checks that could be applie
 | ----------- |-------------
 | `exhausted` | true if this result set has more results
 | `applied` | if query contained a conditional update, return whether it was successfully applied
-| `rowCount` | Number of returned rows
+| `rowCount` | Number of returned rows (note, that it will fetch all data!)
 
 # Execution info and subsets
 
