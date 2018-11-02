@@ -46,3 +46,19 @@ class BranchingStatementSimulation extends BaseCqlSimulation {
   }
 }
 ```
+
+when run the following output indicates successful switching
+
+```
+================================================================================
+2018-11-01 09:58:19                                           2s elapsed
+---- Requests ------------------------------------------------------------------
+> Global                                                   (OK=1500   KO=0     )
+> LOCAL_QUORUM / Insert_Statement                          (OK=769    KO=0     )
+> LOCAL_ONE / Insert_Statement                             (OK=731    KO=0     )
+
+---- Branching Statement -------------------------------------------------------
+[##########################################################################]100%
+          waiting: 0      / active: 0      / done:1500  
+================================================================================
+```
