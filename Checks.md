@@ -27,7 +27,7 @@ These checks are used to get access to information in [`ExecutionInfo` object](h
 
 | Name        | Description
 | ----------- |-------------
-| `resultSet` | complete [`ResultSet`](https://docs.datastax.com/en/drivers/java/3.5/com/datastax/driver/core/ResultSet.html) object
+| `resultSet` | complete [`ResultSet`](https://docs.datastax.com/en/drivers/java/3.5/com/datastax/driver/core/ResultSet.html) object. Please note that other checks, like, `rowCount`, `allRows`, etc., may exhaust the `ResultSet` and it won't contain data
 | `allRows` | sequence of fetched [`Row`](https://docs.datastax.com/en/drivers/java/3.5/com/datastax/driver/core/Row.html) objects
 | `oneRow` | first fetched [`Row`](https://docs.datastax.com/en/drivers/java/3.5/com/datastax/driver/core/Row.html)
 | `columnValue` | get a column by name from data returned by query
